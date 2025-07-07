@@ -1,0 +1,28 @@
+# Python-related
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+env/
+
+# API keys and secrets
+.env
+
+# Data and outputs (do not push private or large files)
+data/
+output/
+db/
+
+# Poetry-generated
+poetry.lock
+
+# VSCode or PyCharm configs (optional)
+*.idea/
+.vscode/
+
+# MacOS
+.DS_Store
+
