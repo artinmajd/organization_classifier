@@ -27,4 +27,4 @@ class ScenarioCrew:
             verbose=False
         )
         crew.kickoff()
-        return self.task.output.raw
+        return self.task.output.result

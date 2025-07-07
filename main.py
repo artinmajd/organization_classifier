@@ -73,12 +73,12 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 
 if __name__ == "__main__":
     # Load the dataset
-    df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/NY_validation.csv")
-    df = df.loc[0:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
-    name_column = "Org Name"
-    approach = "name-direct"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
-    host_country = "USA"
-    output_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/NY/Name/Name_NY_Validation_direct.csv"
+    df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_0409/canada_0409_URL_alone.csv")
+    df = df.loc[0:1, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
+    name_column = "Name"
+    approach = "url"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
+    host_country = "Canada"
+    output_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/NY/Name/Name_NY_Validation_direct_temp.csv"
     batch_size = 1
     buffer = []
 
