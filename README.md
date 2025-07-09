@@ -55,19 +55,6 @@ python main.py
 
 The classified results will be saved in the output CSV you specified.
 
-# Project Structure
-.
-├── agents.py - Defines CrewAI agents used in some modes
-├── main.py - Main entry point for running classifications
-├── tasks.py - Task prompts and criteria
-├── web_gpt.py - Web search and web-based classification logic
-├── search_tools.py - Tool wrapper for internet scraping
-├── requirements.txt - Dependencies (for pip-based installs)
-├── pyproject.toml - Poetry project configuration
-├── .env - (Ignored) API keys
-├── output/ - Generated results (ignored)
-├── data/ - Input CSV files (ignored)
-└── .gitignore - Keeps sensitive and generated files out of Git
 
 # Notes
 Use Poetry for consistent dependency management and reproducibility
