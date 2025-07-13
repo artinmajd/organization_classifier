@@ -6,7 +6,7 @@ load_dotenv()
 client = OpenAI()
 
 
-def infer(org_name, org_info,country):
+def infer_immigrant_oriented(org_name, org_info, country):
     try:
         # Define the prompt
         prompt = dedent(f"""
@@ -155,6 +155,87 @@ def infer(org_name, org_info,country):
         )
         # Extract and return the output text
         return response.output_text
+
+    except Exception as e:
+        return f"An error occurred: {e}"
+
+
+def infer_service(org_name, org_info):
+    try:
+        # Define the prompt
+        prompt = dedent(f"""
+        Based on the information provided below about the organization "{org_name}", determine the **main type of service** it provides.
+
+        ---
+        ### Information about the organization:
+        {org_info}
+
+        ---
+        ### INSTRUCTION:
+        - Your goal is to identify the **primary type of service** the organization offers.
+        - Only return **one concise term**, such as:
+          `education`, `employment`, `legal aid`, `housing`, `health`, `religious`, `youth`, `cultural`, `social support`, `community outreach`, `refugee support`, `language training`, etc.
+        - Choose the **most specific and relevant term**.
+        - If multiple services are mentioned, pick the one that appears to be the **main focus** or is mentioned first.
+        - If **no service information** is clearly available, return: `unknown`
+        - Do **not** return a sentence or explanation. **Only one lowercase term.**
+
+        ---
+        ### Output format:
+        Return a single word (lowercase) like:
+        education
+        legal aid
+        housing
+        cultural
+        unknown
+
+        """)
+
+        # Make the API call
+        response = client.responses.create(
+            model="gpt-4o",
+            input=prompt,
+            temperature=0.0,  # Deterministic output
+        )
+        return response.output_text.strip().lower()
+
+    except Exception as e:
+        return f"An error occurred: {e}"
+
+
+def infer_ethnicity_representation(org_name, org_info):
+    try:
+        prompt = dedent(f"""
+        Based on the information below about the organization "{org_name}", determine whether it is **affiliated with or represents** a specific **ethnic, cultural, national, or religious group**.
+
+        ---
+        Organization Information:
+        {org_info}
+        ---
+
+        ### INSTRUCTIONS:
+        - If the organization clearly supports or is affiliated with an **ethnic, religious, cultural, or national group** (e.g., Jewish, Afghan, Tamil, Korean), return the name of that group in **lowercase**.
+        - Only return **one** group — the **most clearly represented one** based on the name or mission.
+        - If there are multiple mentions, choose the one that appears most central or frequently referenced.
+        - If **no group** is referenced in the name or the info, return **None**.
+        - Do **not** return any full sentences, just a single lowercase term or `None`.
+
+        ---
+        ### OUTPUT FORMAT:
+        - If the group is found:  
+          jewish  
+          korean  
+          latino  
+        - If no group is clearly represented:  
+          None
+        """)
+
+        response = client.responses.create(
+            model="gpt-4o",
+            input=prompt,
+            temperature=0.0,
+        )
+        return response.output_text.strip().lower()
 
     except Exception as e:
         return f"An error occurred: {e}"

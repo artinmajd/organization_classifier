@@ -6,54 +6,10 @@ from dotenv import load_dotenv
 from name_based import predict_name_based
 
 # Import external web classification tools for non-agent-based processing
-from web_based import lookup_sonar, lookup_url_sonar, infer
+from web_based import lookup_sonar, lookup_url_sonar, infer_immigrant_oriented, infer_service, infer_ethnicity_representation
 
 # Load environment variables from the .env file (e.g., API keys)
 load_dotenv()
-
-
-# class ScenarioCrew:
-#     """
-#     Orchestrates a CrewAI-based classification flow using name-based agents and tasks.
-#     For URL or Web-based methods, classification is handled outside CrewAI.
-#     """
-#
-#     def __init__(self, org_name=None, org_url=None, web_search=False):
-#         # Determine which classification method to use based on inputs
-#         if org_name and not org_url and not web_search:
-#             self.task_type = "name"
-#             self.org_name = org_name
-#         elif org_url and not org_name:
-#             self.task_type = "url"
-#             self.org_url = org_url
-#         elif org_name and org_url:
-#             self.task_type = "name-and-url"
-#             self.org_name = org_name
-#             self.org_url = org_url
-#         elif org_name and web_search:
-#             self.task_type = "name-and-Web-search"
-#             self.org_name = org_name
-#         else:
-#             raise ValueError("Invalid input combination. Please provide a valid input.")
-#
-#         self.tasks = ProjectTasks()
-#
-#         # Only the name-based flow uses a CrewAI agent and task
-#         if self.task_type == "name":
-#             self.org_identifier = get_name_based_agent()
-#             self.org_type_identification = self.tasks.org_type_identification_by_name(
-#                 self.org_identifier, self.org_name)
-#         else:
-#             self.org_identifier = None
-#             self.org_type_identification = None
-#
-#     def run(self):
-#         """
-#         Executes the CrewAI-based classification (only for name-based).
-#         """
-#         crew = Crew(agents=[self.org_identifier], tasks=[self.org_type_identification], verbose=False)
-#         crew.kickoff()
-#         return self.org_type_identification.output.raw
 
 
 def generate_prediction(data, task_type, country="Canada", method="crew"):
@@ -66,7 +22,7 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
         return predict_name_based(data, country, method=method)
     elif task_type == "name-and-Web-search":
         org_information = lookup_sonar(data)
-        return infer(data, org_information,country)
+        return infer_immigrant_oriented(data, org_information, country)
     else:
         raise ValueError("Invalid task_type.")
 
@@ -74,16 +30,23 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 if __name__ == "__main__":
     # Load the dataset
     df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_0409/canada_0409_URL_alone.csv")
-    df = df.loc[0:1, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
+    df = df.loc[0:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
     name_column = "Name"
-    approach = "url"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
+    approach = "name-and-Web-search"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
     host_country = "Canada"
-    output_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/NY/Name/Name_NY_Validation_direct_temp.csv"
+    infer_service_flag = True  # Set to False to skip service inference
+    infer_ethnicity_representation_flag = True  # Set to False to skip ethnicity representation inference
+
+    output_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada_Latest_5050/WEB/Sonar + gpt/Canada_Latest_Web+service+ethnicity.csv"
     batch_size = 1
     buffer = []
 
     # Add output columns to the DataFrame
     additional_columns = ["organization info", "output", "prediction label", "certainty", "model reasoning"]
+    if infer_service_flag:
+        additional_columns.append("service")
+    if infer_ethnicity_representation_flag:
+        additional_columns.append("ethnicity representation")
     for col in additional_columns:
         df[col] = ""
 
@@ -101,10 +64,16 @@ if __name__ == "__main__":
             output = generate_prediction(row[name_column], task_type="name", country=host_country, method="direct")
         elif approach == "url":
             org_info = lookup_url_sonar(row["URL"])
-            output = infer(row[name_column], org_info, host_country)
+            output = infer_immigrant_oriented(row[name_column], org_info, host_country)
         elif approach == "name-and-Web-search":
             org_info = lookup_sonar(row[name_column], row.get("City") if row.get("City") else None)
-            output = infer(row[name_column], org_info, host_country)
+            output = infer_immigrant_oriented(row[name_column], org_info, host_country)
+            if infer_service_flag:
+                service = infer_service(row[name_column], org_info)
+                df.at[idx, "service"] = service
+            if infer_ethnicity_representation_flag:
+                ethnicity_representation = infer_ethnicity_representation(row[name_column], org_info)
+                df.at[idx, "ethnicity representation"] = ethnicity_representation
         else:
             raise ValueError("Invalid approach.")
 
