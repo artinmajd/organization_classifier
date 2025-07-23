@@ -1,6 +1,7 @@
 import pandas as pd
 from tqdm import tqdm
 from dotenv import load_dotenv
+import os
 
 # Import the name-based agent factory from the modularized agents directory
 from name_based import predict_name_based
@@ -29,7 +30,7 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 
 if __name__ == "__main__":
     # Load the dataset
-    df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_0409/canada_0409_URL_alone.csv")
+    df = pd.read_csv("./data/02_50-50_Split_Annotated Organizations 0513_URL_alone.csv")
     df = df.loc[0:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
     name_column = "Name"
     approach = "name-and-Web-search"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
@@ -37,7 +38,7 @@ if __name__ == "__main__":
     infer_service_flag = True  # Set to False to skip service inference
     infer_ethnicity_representation_flag = True  # Set to False to skip ethnicity representation inference
 
-    output_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada_Latest_5050/WEB/Sonar + gpt/Canada_Latest_Web+service+ethnicity.csv"
+    output_file = "./output/web_canada50-50_02.csv"
     batch_size = 1
     buffer = []
 
@@ -51,7 +52,10 @@ if __name__ == "__main__":
         df[col] = ""
 
     # Write the output header to the CSV
-    df.head(0).to_csv(output_file, mode="w", index=False)
+    if os.path.exists(output_file):
+        raise FileExistsError("Model outputs already exist, you will overrite previous results.")
+    else:
+        df.head(0).to_csv(output_file, mode="w", index=False)
 
     # Iterate through each row of the DataFrame for classification
     for idx, row in tqdm(df.iterrows(), total=len(df), desc="Processing rows"):
