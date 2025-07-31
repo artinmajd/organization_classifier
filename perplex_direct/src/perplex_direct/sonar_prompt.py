@@ -5,7 +5,20 @@ class Prompt(BaseModel):
     system: str
     user: str
         
-def generate_sonar_prompt(org_name: str, province: str):    
+def generate_sonar_prompt(org_name: str, province: str)-> Prompt:
+    """
+    Generates a prompt for the Sonar classifier to classify an organization as immigrant-oriented.
+    Args:
+        org_name (str): The name of the organization to classify.
+        province (str): The province in which the organization operates.
+
+        Returns:
+            Prompt: The generated prompt for the Sonar classifier.
+    """
+    
+    # Define the system prompt with detailed instructions for the Sonar classifier
+    # This prompt guides the classifier to gather relevant information about the organization
+    
     system_prompt = dedent(f"""You are an advanced ai agent, capable of classifying an organization as immigrant-oriented after gathering
                     required web info to help with your reasoning.
 
@@ -117,6 +130,7 @@ def generate_sonar_prompt(org_name: str, province: str):
         2. Confidence Score: between 0.5 and 1.0
         3. Reasoning: Short justification based on **organization name and web info**, maximum 3 sentences. It should be **clear and complete**.
     """)
-   
+    # Return the constructed prompt as a Prompt object
+    # The user prompt is the organization name to be classified
     return Prompt(system=system_prompt,
                   user=org_name)

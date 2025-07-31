@@ -37,7 +37,7 @@ class SonarClassifier:
         api_key = os.environ["PERPLEXITY_API_KEY"]
         self.headers = {"Authorization": f"Bearer {api_key}"}
     
-    def infer_dataset(self,
+    def predict(self,
                       dataset_path: str, 
                       output_path: str,
                       model: str='sonar',
@@ -76,7 +76,7 @@ class SonarClassifier:
         for row in tqdm(dataset.itertuples(index=False), total=len(dataset), desc="Processing dataset"):
             name_prompt = generate_sonar_prompt(org_name=row.Name,
                                                 province="Ontario")
-            result = self.predict(input_prompt=name_prompt, 
+            result = self._call_api(input_prompt=name_prompt, 
                                   model=model)
             
             new_row = list(row)+list(result.values())
@@ -90,8 +90,8 @@ class SonarClassifier:
         if buffer:
             pd.DataFrame(buffer, columns=output_columns).to_csv(output_path, mode='a', header=False, index=False)
             
-    def predict(self, input_prompt: Prompt, model: str='sonar')->dict:
-        """Make a prediction using the Sonar API.
+    def _call_api(self, input_prompt: Prompt, model: str='sonar')->dict:
+        """Make a single prediction using the Sonar API.
 
         Args:
             input_prompt (Prompt): The prompt to send to the API.
@@ -99,6 +99,12 @@ class SonarClassifier:
 
         Returns:
             dict: The API response containing the prediction results.
+        Example:
+            {
+                "predicted_label": 1,
+                "confidence": 0.95,
+                "reasoning": "The organization provides services specifically for immigrant communities."
+            }
         """
         payload = {
             "model": model,
