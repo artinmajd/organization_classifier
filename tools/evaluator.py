@@ -2,32 +2,32 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 
 # ==== Configuration section ====
-csv_file = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/NY/Name/Name_NY_Validation_direct.csv"
-label_column = "label" #"Immigration-Oriented (Yes/No)"
-prediction_column = "prediction label"
+csv_file = "../output/sonar_output.csv"
+label_column = "Label" #"Immigration-Oriented (Yes/No)"
+prediction_column = "predicted_label"
 output_metrics_path = "metrics_results.csv"
 false_preds_path = "false_predictions_temp.csv"
 # ===============================
 
 # Load dataset
 df = pd.read_csv(csv_file)
-# Normalize labels if they are in Yes/No format
-# if label_column == "Label" and label_column in df.columns:
-#     df[label_column] = (
-#         df[label_column]
-#         .astype(str)
-#         .str.strip()
-#         .str.lower()
-#         .map({"yes": 1, "no": 0})
-#     )
-#     df[label_column] = pd.to_numeric(df[label_column], errors="coerce")
-
+#Normalize labels if they are in Yes/No format
+if label_column == "Label" and label_column in df.columns:
+    df[label_column] = (
+        df[label_column]
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .map({"yes": 1, "no": 0})
+    )
+    df[label_column] = pd.to_numeric(df[label_column], errors="coerce")
+    
 if prediction_column in df.columns:
     df[prediction_column] = pd.to_numeric(df[prediction_column], errors="coerce")
 # Drop rows with missing values
 df = df.dropna(subset=[label_column, prediction_column])
 
-print(df[prediction_column])
+#print(df[prediction_column])
 # Convert to integers
 y_true = df[label_column].astype(int)
 y_pred = df[prediction_column].astype(int)

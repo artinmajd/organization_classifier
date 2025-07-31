@@ -30,15 +30,15 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 
 if __name__ == "__main__":
     # Load the dataset
-    df = pd.read_csv("./data/02_50-50_Split_Annotated Organizations 0513_URL_alone.csv")
-    df = df.loc[0:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
+    df = pd.read_csv("./data/03_Canada_50-50_testing.csv")
+    #df = df.loc[:1, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
     name_column = "Name"
     approach = "name-and-Web-search"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
     host_country = "Canada"
-    infer_service_flag = True  # Set to False to skip service inference
+    infer_service_flag = False  # Set to False to skip service inference
     infer_ethnicity_representation_flag = True  # Set to False to skip ethnicity representation inference
 
-    output_file = "./output/web_canada50-50_02.csv"
+    output_file = "./output/web02_canada5050_03.csv"
     batch_size = 1
     buffer = []
 
@@ -53,7 +53,7 @@ if __name__ == "__main__":
 
     # Write the output header to the CSV
     if os.path.exists(output_file):
-        raise FileExistsError("Model outputs already exist, you will overrite previous results.")
+        raise FileExistsError("Model outputs already exist, you will overwrite previous results.")
     else:
         df.head(0).to_csv(output_file, mode="w", index=False)
 

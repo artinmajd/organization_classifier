@@ -3,6 +3,7 @@ name = "organization_classification"
 version = "0.1.0"
 description = ""
 authors = ["Artin Majd"]
+package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.10.0,<3.12"
@@ -138,6 +139,7 @@ wordcloud = "^1.9.4"
 wrapt = "^1.17.2"
 yarl = "^1.20.1"
 zipp = "^3.23.0"
+perplex-direct = {path = "perplex_direct", develop = true}
 
 [tool.pyright]
 # https://github.com/microsoft/pyright/blob/main/docs/configuration.md
