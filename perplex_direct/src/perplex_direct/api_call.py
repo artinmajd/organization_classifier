@@ -1,13 +1,13 @@
 import requests
 from .sonar_prompt import Prompt
 from pydantic import BaseModel, Field
-from typing import Literal
 import os
 import dotenv
 import pandas as pd
 from tqdm import tqdm
 from .sonar_prompt import generate_sonar_prompt
 import json
+from abc import ABC, abstractmethod
 
 # Define the output schema for the Sonar API response
 class SonarOutput(BaseModel):
@@ -15,8 +15,56 @@ class SonarOutput(BaseModel):
     confidence: float = Field(...,ge=0.5, le=1.0)
     reasoning: str
 
+class LlmModelClassifier(ABC):
+    '''Base class for interacting with LLM-based classifiers.
+    This class provides a structure for making predictions and calling APIs.'''
+    
+    @abstractmethod
+    def __init__(self, env_path: str, *args, **kwargs):
+        """Initialize the LlmModelClassifier with the environment variables.
+
+        Args:
+            env_path (str): Path to the .env file containing API keys and configuration.
+
+        Raises:
+            FileNotFoundError: If the .env file is not found.
+        """
+        if not os.path.exists(env_path):
+            raise FileNotFoundError(f".env file not present at {env_path}, please ensure that it's in the specified path.")
+        dotenv.load_dotenv(env_path)
+        
+    @abstractmethod
+    def predict(self, dataset_path: str, 
+                      output_path: str,
+                      model: str,
+                      buffer_size: int,
+                      testing: bool=False,
+                      *args,
+                      **kwargs) -> None:
+        """Infer labels for a dataset using the LLM-based classifier.
+
+        Args:
+            dataset_path (str): Path to the input dataset (CSV file).
+            output_path (str): Path to the output file (CSV) to save predictions.
+            model (str): Model to use for inference.
+            buffer_size (int): Number of rows to process and save in memory before writing to disk. Defaults to 32.
+            testing (bool, optional): Whether to run in testing mode, only inferring the top 3 rows. Defaults to False.
+        """
+
+    @abstractmethod
+    def _call_api(self, input_prompt: Prompt, model: str, *args, **kwargs) -> dict:
+        """Make a single prediction using the API. Should contain the logic for API calls based on the type of llm model.
+
+        Args:
+            input_prompt (Prompt): The prompt to send to the API.
+            model (str): The model to use for the API call.
+
+        Returns:
+            dict: The API response containing the prediction.
+        """
+
 # Define the SonarClassifier class
-class SonarClassifier:
+class SonarClassifier(LlmModelClassifier):
     '''Class to interact with the Sonar API for organization classification tasks.
     It handles dataset inference and prediction requests to the Sonar API.'''
     
@@ -29,10 +77,7 @@ class SonarClassifier:
         Raises:
             FileNotFoundError: If the .env file is not found.
         """
-        if not os.path.exists(env_path):
-            raise FileNotFoundError(f".env file not present at {env_path}, please ensure that it's in the specified path.")
-        
-        dotenv.load_dotenv(env_path)  
+        super().__init__(env_path)
         self.url = "https://api.perplexity.ai/chat/completions"
         api_key = os.environ["PERPLEXITY_API_KEY"]
         self.headers = {"Authorization": f"Bearer {api_key}"}
@@ -50,8 +95,8 @@ class SonarClassifier:
             dataset_path (str): Path to the input dataset (CSV file).
             output_path (str): Path to the output file (CSV) to save predictions.
             model (str, optional): Model to use for inference. Defaults to 'sonar'.
-            buffer_size (int, optional): Number of rows to process in each API call. Defaults to 32.
-            testing (bool, optional): Whether to run in testing mode. Defaults to False.
+            buffer_size (int, optional): Number of rows to process and save in memory before writing to disk. Defaults to 32.
+            testing (bool, optional): Whether to run in testing mode, only inferring the top 3 rows. Defaults to False.
 
         Raises:
             FileExistsError: If the output file already exists.
