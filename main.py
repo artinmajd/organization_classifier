@@ -28,6 +28,61 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
         raise ValueError("Invalid task_type.")
 
 
+####################### PLEASE READ BEFORE RUNNING ############################
+# In order to prevent any unwanted pricing issues or overwriting of valuable results,
+# please read the notes below and make sure you understand how this pipeline works.
+#
+# ------------------------------------------------------------------------------
+# INPUT FORMAT:
+# - The input CSV must include at least a "Name" column (required).
+# - Optionally, a "City" column is recommended to help improve web search accuracy.
+# - If URL-based classification is used, a "URL" column is also required.
+# - You may already have columns like "output", "organization info", etc. in your file.
+#   These will be overwritten row-by-row during execution regardless of their initial content.
+#
+# ------------------------------------------------------------------------------
+# GENERAL BEHAVIOR:
+# - The script will process each organization starting from the row specified by:
+#       df = df.loc[START_ROW:, :]
+# - For each organization, a classification is made based on the selected approach:
+#     - "name"                   → uses only the organization's name
+#     - "url"                    → uses only the URL
+#     - "name-direct"           → direct model call using the name
+#     - "name-and-Web-search"   → uses name + web-retrieved information
+#
+# ------------------------------------------------------------------------------
+# FLAGS AND THEIR EFFECT:
+# - Currently the infer_service_flag and infer_ethnicity_representation_flag are only implemented for
+# "name-and-Web-search" approach
+# - infer_service_flag (True/False):
+#     - If True, the script will run `infer_service()` and populate the column:
+#         "immigrant service tags"
+#     - This infers whether the org serves newcomers, refugees, or represents a community.
+#
+# - infer_ethnicity_representation_flag (True/False):
+#     - If True and if "Community representation" is included in the service tags,
+#       the script will run `infer_ethnicity_representation()` and populate:
+#         "ethnicity representation"
+#     - Otherwise, the value will be set to "none".
+#
+# ------------------------------------------------------------------------------
+# OUTPUT:
+# - The processed results will be saved incrementally to a CSV defined by `output_file`.
+# - If a file with the same name already exists, the script will raise an error
+#   and terminate to avoid accidental overwriting.
+#
+# ------------------------------------------------------------------------------
+# BEST PRACTICES:
+# - Always work on a copy of your dataset before running this script if you want your original file to be untouched.
+# - Monitor usage if calling paid APIs (e.g., OpenAI, Sonar).
+# - Use `infer_service_flag` and `infer_ethnicity_representation_flag` only when needed
+#   to reduce unnecessary API calls and associated costs.
+#
+# ------------------------------------------------------------------------------
+
+
+
+
 if __name__ == "__main__":
     # Load the dataset
     df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_latest/02_50-50_Split_Annotated Organizations 0513_YES.csv")
