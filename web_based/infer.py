@@ -164,31 +164,66 @@ def infer_service(org_name, org_info):
     try:
         # Define the prompt
         prompt = dedent(f"""
-        Based on the information provided below about the organization "{org_name}", determine the **main type of service** it provides.
+        The following organization is confirmed to be **immigrant-oriented** and based in **Canada**.
+
+        Your task is to identify which of the following **three categories** best describe **who it serves or represents**.
 
         ---
-        ### Information about the organization:
+        ### Organization Name:
+        {org_name}
+
+        ### Organization Information:
         {org_info}
 
         ---
-        ### INSTRUCTION:
-        - Your goal is to identify the **primary type of service** the organization offers.
-        - Only return **one concise term**, such as:
-          `education`, `employment`, `legal aid`, `housing`, `health`, `religious`, `youth`, `cultural`, `social support`, `community outreach`, `refugee support`, `language training`, etc.
-        - Choose the **most specific and relevant term**.
-        - If multiple services are mentioned, pick the one that appears to be the **main focus** or is mentioned first.
-        - If **no service information** is clearly available, return: `unknown`
-        - Do **not** return a sentence or explanation. **Only one lowercase term.**
+        ### CHOOSE ONE OR MORE OF THE FOLLOWING TAGS:
+
+        1. **Newcomer** – if the organization supports immigrants in early stages of arrival or settlement (e.g., job support, housing, language, integration, ESL, education).
+        2. **Refugee** – if the organization explicitly supports or is associated with refugee populations, asylum seekers, displaced persons, or resettlement programs.
+        3. **Community representation** – if the organization represents a specific ethnic, religious, cultural, or national immigrant community (e.g., Somali Centre, Afghan Women's Organization, Jewish Immigrant Aid Services).
 
         ---
-        ### Output format:
-        Return a single word (lowercase) like:
-        education
-        legal aid
-        housing
-        cultural
-        unknown
+        ### IMPORTANT LOGIC:
 
+        - You **must return at least one** tag from the above list.
+        - If the text contains the word **“newcomer”**, you **must** include `"Newcomer"` in the output.
+        - If it contains **“refugee”** or **“asylum”**, you **must** include `"Refugee"`.
+        - If the organization provides any of the following services: `settlement`, `legal aid`, `employment help`, `housing`, `language training`, `counseling`, etc., assume it supports **Newcomers** or **Refugees** and assign accordingly.
+        - If the organization's name or mission mentions a specific cultural/ethnic/religious identity, assign **Community representation**.
+        - You may return **multiple tags**, comma-separated, if applicable.
+
+        ---
+        ### OUTPUT FORMAT:
+
+        Return only a **comma-separated list** of the matching tags from:
+        - Newcomer
+        - Refugee
+        - Community representation
+
+        Preserve the exact casing shown above.  
+        Do **not** include any explanation, punctuation, or extra text.  
+        If unsure, return the most probable tag — **never return "None" or leave it empty.**
+
+        ---
+        ### Examples:
+
+        Example 1:
+        Org Name: Somali Refugee Support Network  
+        Info: Offers ESL classes, trauma counseling, and legal support for Somali refugees.  
+        Output: Refugee, Community representation
+
+        Example 2:
+        Org Name: Newcomer Women’s Collective  
+        Info: Helps immigrant women find jobs and housing through settlement services.  
+        Output: Newcomer
+
+        Example 3:
+        Org Name: Tamil Cultural Society of Ontario  
+        Info: Hosts language, music, and community-building events for Tamil immigrants.  
+        Output: Community representation
+
+        ---
+        Now return your final output (only the tag(s)) for the given organization.
         """)
 
         # Make the API call

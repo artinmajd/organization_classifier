@@ -30,22 +30,22 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 
 if __name__ == "__main__":
     # Load the dataset
-    df = pd.read_csv("./data/03_Canada_50-50_testing.csv")
-    #df = df.loc[:1, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
+    df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_latest/02_50-50_Split_Annotated Organizations 0513_YES.csv")
+    df = df.loc[223:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
     name_column = "Name"
     approach = "name-and-Web-search"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
     host_country = "Canada"
-    infer_service_flag = False  # Set to False to skip service inference
+    infer_service_flag = True  # Set to False to skip service inference
     infer_ethnicity_representation_flag = True  # Set to False to skip ethnicity representation inference
 
-    output_file = "./output/web02_canada5050_03.csv"
+    output_file = "./output/web_canada50-50_02.csv"
     batch_size = 1
     buffer = []
 
     # Add output columns to the DataFrame
     additional_columns = ["organization info", "output", "prediction label", "certainty", "model reasoning"]
     if infer_service_flag:
-        additional_columns.append("service")
+        additional_columns.append("immigrant service tags")
     if infer_ethnicity_representation_flag:
         additional_columns.append("ethnicity representation")
     for col in additional_columns:
@@ -60,6 +60,7 @@ if __name__ == "__main__":
     # Iterate through each row of the DataFrame for classification
     for idx, row in tqdm(df.iterrows(), total=len(df), desc="Processing rows"):
         org_info = ""  # Placeholder for web info (used in web-based modes)
+        service= ""
 
         # Choose prediction logic based on approach
         if approach == "name":
@@ -74,10 +75,13 @@ if __name__ == "__main__":
             output = infer_immigrant_oriented(row[name_column], org_info, host_country)
             if infer_service_flag:
                 service = infer_service(row[name_column], org_info)
-                df.at[idx, "service"] = service
+                df.at[idx, "immigrant service tags"] = service
             if infer_ethnicity_representation_flag:
-                ethnicity_representation = infer_ethnicity_representation(row[name_column], org_info)
-                df.at[idx, "ethnicity representation"] = ethnicity_representation
+                if service and "community representation" in service.lower():
+                    ethnicity_representation = infer_ethnicity_representation(row[name_column], org_info)
+                    df.at[idx, "ethnicity representation"] = ethnicity_representation
+                else:
+                    df.at[idx, "ethnicity representation"] = "none"
         else:
             raise ValueError("Invalid approach.")
 

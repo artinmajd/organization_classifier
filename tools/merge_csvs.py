@@ -2,8 +2,8 @@ import os
 import pandas as pd
 
 # Directory containing the output CSV files
-input_dir = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada_Latest_5050/URL"
-output_file = ("/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada_Latest_5050/URL/Canada_Latest_URL_among_URL.csv")
+input_dir = "/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada/WEB/Sonar + gpt/canada_services"
+output_file = ("/Users/artinmajd/PycharmProjects/org_classification_crewai/output/Canada/WEB/Sonar + gpt/canada_services/Canada_YES_services.csv")
 
 # List to store individual DataFrames
 dataframes = []
