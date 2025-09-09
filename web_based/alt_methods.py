@@ -1,4 +1,5 @@
 from textwrap import dedent
+import os
 
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -213,9 +214,13 @@ Ensure that the final output follows this structured format for clarity and comp
 
         # Set up the API request
         api_url = "https://api.deepseek.com/chat/completions"
+        deepseek_api_key = os.getenv("DEEPSEEK_API_KEY")
+        if not deepseek_api_key:
+            return "Error: DEEPSEEK_API_KEY environment variable not set"
+        
         headers = {
             "Content-Type": "application/json",
-            "Authorization": "Bearer sk-67c35c3204164b06a97976b42b347bb5"
+            "Authorization": f"Bearer {deepseek_api_key}"
         }
         data = {
             "model": "deepseek-reasoner",  # Specify the DeepSeek R1 model

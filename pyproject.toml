@@ -1,8 +1,9 @@
 [tool.poetry]
-name = "organization_classification"
+name = "organization-classification"
 version = "0.1.0"
-description = ""
+description = "AI-powered organization classification system that identifies immigrant-oriented organizations using name, URL, and web search analysis"
 authors = ["Artin Majd"]
+readme = "README.md"
 package-mode = false
 
 [tool.poetry.dependencies]

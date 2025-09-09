@@ -2,12 +2,21 @@ import pandas as pd
 from tqdm import tqdm
 from dotenv import load_dotenv
 import os
+import argparse
+from pathlib import Path
 
 # Import the name-based agent factory from the modularized agents directory
 from name_based import predict_name_based
 
 # Import external web classification tools for non-agent-based processing
 from web_based import lookup_sonar, lookup_url_sonar, infer_immigrant_oriented, infer_service, infer_ethnicity_representation
+
+# Import configuration
+from config import (
+    validate_config, get_input_file_path, get_output_file_path, 
+    ensure_output_directory, DEFAULT_APPROACH, DEFAULT_COUNTRY, 
+    DEFAULT_METHOD, INFER_SERVICE_FLAG, INFER_ETHNICITY_FLAG, BATCH_SIZE
+)
 
 # Load environment variables from the .env file (e.g., API keys)
 load_dotenv()
@@ -83,19 +92,88 @@ def generate_prediction(data, task_type, country="Canada", method="crew"):
 
 
 
-if __name__ == "__main__":
+def main():
+    """Main function to run the organization classification pipeline."""
+    parser = argparse.ArgumentParser(description="Organization Classification with AI Agents")
+    parser.add_argument("--input", "-i", help="Input CSV file path", default=None)
+    parser.add_argument("--output", "-o", help="Output CSV file path", default=None)
+    parser.add_argument("--approach", "-a", help="Classification approach", 
+                       choices=["name", "name-direct", "url", "name-and-Web-search"], 
+                       default=DEFAULT_APPROACH)
+    parser.add_argument("--country", "-c", help="Host country", default=DEFAULT_COUNTRY)
+    parser.add_argument("--method", "-m", help="Method for name-based classification", 
+                       choices=["crew", "direct"], default=DEFAULT_METHOD)
+    parser.add_argument("--name-column", help="Name of the column containing organization names", 
+                       default="Name")
+    parser.add_argument("--infer-service", action="store_true", 
+                       help="Enable service inference", default=INFER_SERVICE_FLAG)
+    parser.add_argument("--infer-ethnicity", action="store_true", 
+                       help="Enable ethnicity representation inference", default=INFER_ETHNICITY_FLAG)
+    parser.add_argument("--batch-size", type=int, help="Batch size for processing", 
+                       default=BATCH_SIZE)
+    parser.add_argument("--test-mode", action="store_true", 
+                       help="Run in test mode (process only first row)")
+    parser.add_argument("--validate-only", action="store_true", 
+                       help="Only validate configuration and exit")
+    
+    args = parser.parse_args()
+    
+    # Validate configuration
+    try:
+        validate_config()
+        print("✓ Configuration validated successfully")
+    except ValueError as e:
+        print(f"✗ Configuration error: {e}")
+        print("Please check your .env file and ensure all required API keys are set.")
+        return 1
+    
+    if args.validate_only:
+        return 0
+    
+    # Get file paths
+    input_file = get_input_file_path(args.input)
+    output_file = get_output_file_path(args.output)
+    
+    # Ensure output directory exists
+    ensure_output_directory(output_file)
+    
+    # Check if input file exists
+    if not input_file.exists():
+        print(f"✗ Input file not found: {input_file}")
+        print("Please provide a valid input file path or place your data in the data/ directory.")
+        return 1
+    
     # Load the dataset
-    df = pd.read_csv("/Users/artinmajd/PycharmProjects/org_classification_crewai/data/Canada_latest/02_50-50_Split_Annotated Organizations 0513_YES.csv")
-    df = df.loc[223:, :].reset_index(drop=True)  # Optional: Limit the number of rows for testing
-    name_column = "Name"
-    approach = "name-and-Web-search"        # Specify which classification approach to use :"name","name-direct","url", "name-and-Web-search" etc.
-    host_country = "Canada"
-    infer_service_flag = True  # Set to False to skip service inference
-    infer_ethnicity_representation_flag = True  # Set to False to skip ethnicity representation inference
-
-    output_file = "./output/web_canada50-50_02.csv"
-    batch_size = 1
+    try:
+        df = pd.read_csv(input_file)
+        print(f"✓ Loaded dataset with {len(df)} rows from {input_file}")
+    except Exception as e:
+        print(f"✗ Error loading dataset: {e}")
+        return 1
+    
+    # Test mode: process only first row
+    if args.test_mode:
+        df = df.head(1)
+        print("🧪 Running in test mode (processing only first row)")
+    
+    # Configuration
+    name_column = args.name_column
+    approach = args.approach
+    host_country = args.country
+    infer_service_flag = args.infer_service
+    infer_ethnicity_representation_flag = args.infer_ethnicity
+    batch_size = args.batch_size
     buffer = []
+    
+    print(f"📊 Configuration:")
+    print(f"   Approach: {approach}")
+    print(f"   Country: {host_country}")
+    print(f"   Method: {args.method}")
+    print(f"   Name column: {name_column}")
+    print(f"   Infer service: {infer_service_flag}")
+    print(f"   Infer ethnicity: {infer_ethnicity_representation_flag}")
+    print(f"   Output file: {output_file}")
+    print()
 
     # Add output columns to the DataFrame
     additional_columns = ["organization info", "output", "prediction label", "certainty", "model reasoning"]
@@ -161,3 +239,10 @@ if __name__ == "__main__":
     # Write any remaining results
     if buffer:
         pd.concat(buffer).to_csv(output_file, mode="a", header=False, index=False)
+    
+    print(f"✅ Classification complete! Results saved to: {output_file}")
+    return 0
+
+
+if __name__ == "__main__":
+    exit(main())
